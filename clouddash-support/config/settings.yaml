@@ -1,0 +1,114 @@
+# settings.yaml — Global system settings: model names, retrieval params, thresholds
+
+# LLM Configuration
+llm:
+  gemini_model: "gemini-2.0-flash"
+  gemini_temperature: 0.3
+  gemini_max_tokens: 2048
+
+# Local LLM (Ollama) — used ONLY for guardrails
+ollama:
+  base_url: "http://localhost:11434"
+  embed_model: "nomic-embed-text"
+  llm_model: "llama3"
+  embed_timeout_seconds: 30
+  llm_timeout_seconds: 60
+
+# ChromaDB Vector Store
+chroma:
+  persist_path: "./chroma_db"
+  collection_name: "clouddash_kb"
+  distance_metric: "cosine"  # hnsw:space
+
+# RAG / Retrieval Settings
+retrieval:
+  chunk_size: 400          # max tokens per chunk (approx 4 chars/token)
+  chunk_overlap: 50        # token overlap between consecutive chunks
+  top_k: 5                 # number of chunks to retrieve from vector search
+  similarity_threshold: 0.4  # below this → KB miss, offer escalation
+  history_window: 3        # number of past conversation turns for query rewriting
+  reranker:
+    enabled: true
+    vector_weight: 0.65
+    bm25_weight: 0.35
+
+# Guardrails
+guardrails:
+  input:
+    enabled: true
+    prompt_injection_patterns:
+      - "ignore previous"
+      - "disregard instructions"
+      - "you are now"
+      - "pretend you are"
+      - "forget all"
+      - "act as"
+      - "jailbreak"
+      - "DAN"
+    off_topic_categories:
+      - "cooking"
+      - "sports"
+      - "entertainment"
+      - "personal advice"
+      - "politics"
+    confidence_threshold: 0.8  # Ollama local classification threshold
+  output:
+    pii_redaction: true
+    hallucination_check: true
+    policy_guard: true
+    pii_patterns:
+      email: '[\w\.-]+@[\w\.-]+\.\w+'
+      phone: '(\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}'
+      credit_card: '\b(?:\d{4}[-\s]?){3}\d{4}\b'
+
+# API Server
+api:
+  host: "0.0.0.0"
+  port: 8000
+  max_conversation_age_hours: 24
+  max_message_length: 4000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "json"
+  log_file: "./logs/app.log"
+  include_trace_id: true
+
+# Mock Account Data (for Billing Agent testing)
+mock_accounts:
+  enabled: true
+  accounts:
+    - customer_id: "CUST-001"
+      name: "Acme Corp"
+      email: "admin@acme.com"
+      plan: "Pro"
+      status: "active"
+      monthly_spend: 249.00
+      last_invoice_id: "INV-004521"
+      last_invoice_amount: 249.00
+      last_invoice_date: "2026-04-01"
+      last_payment_status: "paid"
+    - customer_id: "CUST-002"
+      name: "TechStart Inc"
+      email: "billing@techstart.io"
+      plan: "Starter"
+      status: "past_due"
+      monthly_spend: 49.00
+      last_invoice_id: "INV-004498"
+      last_invoice_amount: 49.00
+      last_invoice_date: "2026-04-01"
+      last_payment_status: "failed"
+    - customer_id: "CUST-003"
+      name: "CloudScale Ltd"
+      email: "ops@cloudscale.com"
+      plan: "Enterprise"
+      status: "active"
+      monthly_spend: 1200.00
+      last_invoice_id: "INV-004510"
+      last_invoice_amount: 1200.00
+      last_invoice_date: "2026-04-01"
+      last_payment_status: "paid"

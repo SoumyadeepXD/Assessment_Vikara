@@ -1,0 +1,39 @@
+# CloudDash Support System — Python Dependencies
+# Python 3.11+
+
+# LLM
+langchain==0.3.25
+langchain-google-genai==2.1.4
+langchain-community==0.3.23
+langchain-core==0.3.59
+google-generativeai==0.8.5
+
+# Vector Store
+chromadb==0.6.3
+
+# Embedding (Ollama via HTTP — no langchain-ollama to keep deps clean)
+httpx==0.28.1
+
+# API Framework
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+
+# Data Validation
+pydantic==2.11.4
+pydantic-settings==2.9.1
+
+# Structured Logging
+structlog==25.3.0
+
+# Config
+pyyaml==6.0.2
+python-dotenv==1.1.0
+
+# Testing
+pytest==8.3.5
+pytest-asyncio==0.26.0
+pytest-mock==3.14.0
+httpx  # also used for test client
+
+# Dev utilities
+rich==14.0.0  # pretty test output
